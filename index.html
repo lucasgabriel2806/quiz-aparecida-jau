@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial, Helvetica, sans-serif;
+}
+
+body{
+    background:#f4f4f4;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    min-height:100vh;
+}
+
+.container{
+    width:95%;
+    max-width:700px;
+    padding:15px;
+}
+
+.card{
+    background:white;
+    padding:30px;
+    border-radius:15px;
+    box-shadow:0 5px 20px rgba(0,0,0,0.1);
+}
+
+h1{
+    text-align:center;
+    margin-bottom:20px;
+}
+
+#start-screen,
+#result-screen{
+    text-align:center;
+}
+
+button{
+    cursor:pointer;
+}
+
+.btn{
+    background:#333;
+    color:white;
+    border:none;
+    padding:12px 25px;
+    border-radius:8px;
+    margin-top:20px;
+    font-size:16px;
+}
+
+.btn:hover{
+    opacity:0.9;
+}
+
+.progress{
+    width:100%;
+    height:10px;
+    background:#ddd;
+    border-radius:10px;
+    overflow:hidden;
+    margin-bottom:20px;
+}
+
+.progress-bar{
+    height:100%;
+    width:0%;
+    background:#333;
+    transition:0.3s;
+}
+
+.question{
+    font-size:1.3rem;
+    margin-bottom:20px;
+}
+
+.answers{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+}
+
+.answer{
+    padding:15px;
+    border:2px solid #ddd;
+    border-radius:10px;
+    background:white;
+    transition:0.2s;
+    text-align:left;
+}
+
+.answer:hover{
+    border-color:#333;
+}
+
+.hidden{
+    display:none;
+}
+
+.info{
+    display:flex;
+    justify-content:space-between;
+    margin-bottom:15px;
+    color:#666;
+}
+
+@media (max-width: 768px){
+
+    .card{
+        padding:20px;
+    }
+
+    h1{
+        font-size:1.8rem;
+    }
+
+    .question{
+        font-size:1.1rem;
+    }
+
+    .answer{
+        font-size:15px;
+        padding:12px;
+    }
+
+    .btn{
+        width:100%;
+        font-size:16px;
+    }
+
+    .info{
+        flex-direction:column;
+        gap:8px;
+        align-items:center;
+        text-align:center;
+    }
+
+}
+
+@media (max-width:480px){
+
+    h1{
+        font-size:1.5rem;
+    }
+
+    .question{
+        font-size:1rem;
+    }
+
+    .answer{
+        font-size:14px;
+    }
+
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+    <div class="card" id="start-screen">
+        <h1>Quiz</h1>
+        <p>Teste seus conhecimentos respondendo às perguntas.</p>
+        <button class="btn" onclick="startQuiz()">
+            Iniciar Quiz
+        </button>
+    </div>
+
+    <div class="card hidden" id="quiz-screen">
+
+        <div class="progress">
+            <div class="progress-bar" id="progress-bar"></div>
+        </div>
+
+        <div class="info">
+            <span id="question-number"></span>
+            <span id="score"></span>
+        </div>
+
+        <div class="question" id="question"></div>
+
+        <div class="answers" id="answers"></div>
+
+    </div>
+
+    <div class="card hidden" id="result-screen">
+        <h1>Resultado</h1>
+
+        <h2 id="final-score"></h2>
+
+        <button class="btn" onclick="restartQuiz()">
+            Refazer Quiz
+        </button>
+    </div>
+
+</div>
+
+<script>
+
+const questions = [
+
+{
+    question: "Quem é o atual pároco da paróquia?",
+    answers: [
+        "Pe. João",
+        "Pe. Carlos",
+        "Pe. Celso",
+        "Pe. José"
+    ],
+    correct: 2
+},
+
+{
+    question: "Em que ano a Paróquia Nossa Senhora Aparecida foi fundada?",
+    answers: [
+        "1950",
+        "1978",
+        "1968",
+        "2005"
+    ],
+    correct: 2
+},
+
+{
+    question: "Em que data nasceu o nosso pároco?",
+    answers: [
+        "12 de março",
+        "18 de setembro",
+        "(Colocar a data correta)",
+        "25 de dezembro"
+    ],
+    correct: 2
+},
+
+{
+    question: "Qual é a função principal do cerimoniário?",
+    answers: [
+        "Cantar durante a Missa",
+        "Organizar e coordenar a celebração litúrgica",
+        "Ler as leituras",
+        "Distribuir a comunhão"
+    ],
+    correct: 1
+},
+
+{
+    question: "O que é celebrado na Vigília Pascal?",
+    answers: [
+        "O nascimento de Jesus",
+        "A Ressurreição de Cristo",
+        "Pentecostes",
+        "Corpus Christi"
+    ],
+    correct: 1
+},
+
+{
+    question: "Qual é a padroeira da nossa paróquia?",
+    answers: [
+        "Santa Rita de Cássia",
+        "Nossa Senhora Aparecida",
+        "Nossa Senhora de Fátima",
+        "Santa Teresinha"
+    ],
+    correct: 1
+},
+
+{
+    question: "Qual é a cor litúrgica do Tempo Comum?",
+    answers: [
+        "Verde",
+        "Branco",
+        "Roxo",
+        "Vermelho"
+    ],
+    correct: 0
+},
+
+{
+    question: "Quem proclamou os Dez Mandamentos ao povo de Israel?",
+    answers: [
+        "Abraão",
+        "Noé",
+        "Moisés",
+        "Pedro"
+    ],
+    correct: 2
+},
+
+{
+    question: "Qual Evangelho é proclamado na Missa?",
+    answers: [
+        "Uma leitura do Antigo Testamento",
+        "Um dos quatro Evangelhos",
+        "Qualquer livro da Bíblia",
+        "O Apocalipse"
+    ],
+    correct: 1
+},
+
+{
+    question: "Qual é o sacramento que inicia a vida cristã?",
+    answers: [
+        "Crisma",
+        "Batismo",
+        "Matrimônio",
+        "Confissão"
+    ],
+    correct: 1
+}
+
+];
+
+let currentQuestion = 0;
+let score = 0;
+
+const startScreen = document.getElementById("start-screen");
+const quizScreen = document.getElementById("quiz-screen");
+const resultScreen = document.getElementById("result-screen");
+
+function startQuiz(){
+
+    startScreen.classList.add("hidden");
+    quizScreen.classList.remove("hidden");
+
+    currentQuestion = 0;
+    score = 0;
+
+    showQuestion();
+}
+
+function showQuestion(){
+
+    const q = questions[currentQuestion];
+
+    document.getElementById("question").innerText = q.question;
+
+    document.getElementById("question-number").innerText =
+        `Pergunta ${currentQuestion + 1}/${questions.length}`;
+
+    document.getElementById("score").innerText =
+        `Pontos: ${score}`;
+
+    const progress =
+        ((currentQuestion) / questions.length) * 100;
+
+    document.getElementById("progress-bar").style.width =
+        progress + "%";
+
+    const answersContainer =
+        document.getElementById("answers");
+
+    answersContainer.innerHTML = "";
+
+    q.answers.forEach((answer, index) => {
+
+        const button = document.createElement("button");
+
+        button.classList.add("answer");
+        button.innerText = answer;
+
+        button.onclick = () => selectAnswer(index);
+
+        answersContainer.appendChild(button);
+    });
+}
+
+function selectAnswer(index){
+
+    if(index === questions[currentQuestion].correct){
+        score++;
+    }
+
+    currentQuestion++;
+
+    if(currentQuestion < questions.length){
+        showQuestion();
+    }else{
+        finishQuiz();
+    }
+}
+
+function finishQuiz(){
+
+    quizScreen.classList.add("hidden");
+    resultScreen.classList.remove("hidden");
+
+    document.getElementById("final-score").innerText =
+        `Você acertou ${score} de ${questions.length} perguntas`;
+
+    document.getElementById("progress-bar").style.width = "100%";
+}
+
+function restartQuiz(){
+
+    resultScreen.classList.add("hidden");
+    startScreen.classList.remove("hidden");
+}
+
+</script>
+
+</body>
+</html>
